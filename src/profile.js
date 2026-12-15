@@ -2,7 +2,7 @@
 export const profile = {
   name: 'Natai Ella',
   role: 'Full-stack developer',
-  intro: 'I build 3D interfaces for the web and write the APIs behind them. I also work on AI agents and tools for animating game characters.',
+  intro: 'I’m a full-stack developer passionate about 3D and building systems end to end, from interactive web experiences to AI agents and automation.',
   photo: '',
   linkedin: 'https://www.linkedin.com/in/natai-pinhas-ella-822191a4/',
   github: 'https://github.com/ntg7creation',
