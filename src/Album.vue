@@ -33,7 +33,7 @@ function sync() {
   const wantScenes = direct.value ? !expanded.value : near && !props.paused && !ready.value
   if (!loading && ((!engine && portrait) || wantScenes)) load()
   const active = expanded.value ? !direct.value || header : !props.paused && (onscreen && ready.value || !!portrait)
-  engine?.display(portrait,onscreen && ready.value,direct.value ? props.cover : null,!!active && !document.hidden)
+  engine?.display(props.portrait, !!portrait, onscreen && ready.value, !!active && !document.hidden)
 }
 
 function stop() {
@@ -153,8 +153,14 @@ defineExpose({
 
 watch(() => props.paused, sync)
 watch(() => props.portrait, (element, previous) => {
-  if (previous) visible?.unobserve(previous)
-  if (element) visible?.observe(element)
+  if (previous) {
+    visible?.unobserve(previous)
+    resizing?.unobserve(previous)
+  }
+  if (element) {
+    visible?.observe(element)
+    resizing?.observe(element)
+  }
   sync()
 })
 watch(() => props.cover, (element, previous) => {
@@ -178,7 +184,10 @@ onMounted(() => {
   resizing = new ResizeObserver(() => engine?.resize())
   nearby.observe(stage.value)
   visible.observe(stage.value)
-  if (props.portrait) visible.observe(props.portrait)
+  if (props.portrait) {
+    visible.observe(props.portrait)
+    resizing.observe(props.portrait)
+  }
   if (props.cover) visible.observe(props.cover)
   resizing.observe(stage.value)
   resizing.observe(canvas.value)
@@ -210,7 +219,10 @@ onUnmounted(() => {
     role="group" aria-label="Featured projects" @pointerdown="begin" @pointermove="move"
     @pointerleave="engine?.tilt(0,0)" @pointerup="end" @pointercancel="end" @dragstart.prevent
     @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-    <canvas ref="canvas" aria-hidden="true" @webglcontextlost="useLinks"></canvas>
+    <!-- Keep the same WebGL context in the element the browser is scrolling. -->
+    <Teleport :to="cover" :disabled="!cover || !expanded">
+      <canvas ref="canvas" class="scene-canvas" aria-hidden="true" @webglcontextlost="useLinks"></canvas>
+    </Teleport>
     <div v-if="fallback" class="wrap alternatives">
       <a v-for="project of projects" :key="project.slug" :href="projectUrl(project)" class="static-card"
         :style="{ backgroundImage: 'url(' + project.art + ')' }" @click.exact.prevent="open($event, project)">

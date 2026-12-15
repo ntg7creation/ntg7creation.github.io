@@ -150,15 +150,22 @@ h2 { font-size: clamp(38px, 3.45vw, 50px); line-height: 1.15; letter-spacing: -.
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
-.stage canvas {
-  position: fixed;
-  inset: 0;
+.scene-canvas {
+  position: absolute;
+  left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0;
 }
-.stage.rendering canvas { opacity: 1 }
+/* Scroll natively with the cards. Leave room for the portrait above and the tilted edges. */
+.stage:not(.expanded) .scene-canvas {
+  bottom: -10%;
+  height: calc(120% + var(--portrait-space, 0px));
+}
+.stage:not(.rendering) .scene-canvas { visibility: hidden }
+/* Only the zoom between the two scroll containers needs a viewport-sized canvas. */
+.stage.expanded .scene-canvas { position: fixed; inset: 0 }
+.cover .scene-canvas { top: 0; z-index: -2 }
 .stage.ready::before {
   content: '';
   position: absolute;
@@ -238,9 +245,11 @@ body:has(.image-viewer[open]) .case { overflow: hidden; scrollbar-gutter: stable
 .orbit-hint button { display: grid; place-items: center; border-radius: 50%; background: #ffffff20; width: 38px; height: 38px }
 .orbit-hint button:hover { background: #ffffff50 }
 .orbit-hint:has(button + span) { padding-left: 3px }
-.reveal-enter-active { transition: opacity .32s ease }
+/* The live canvas is already visible at the end of the zoom. Fade in the copy over it. */
+.reveal-enter-active, .reveal-enter-active.live .story, .reveal-enter-active.live .cover::before { transition: opacity .32s ease }
 .reveal-leave-active { transition: opacity .2s ease }
-.reveal-enter-from, .reveal-leave-to { opacity: 0 }
+.reveal-enter-from:not(.live), .reveal-enter-from.live .story,
+.reveal-enter-from.live .cover::before, .reveal-leave-to { opacity: 0 }
 .missing { display: grid; justify-content: center; align-content: center; gap: 32px }
 .story { width: min(840px, 100% - 2 * var(--gutter)); margin: 0 auto }
 .case-body :where(figure) { margin-inline: auto }

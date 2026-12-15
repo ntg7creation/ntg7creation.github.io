@@ -25,7 +25,7 @@ The portfolio opens in dark mode, even when the device uses a light theme. Use t
 
 Select **Background** in the homepage header to try the styles. The controls stay at the bottom while you scroll or move through the album. Use **Intensity** to adjust the effect. The pause button affects only the background. Close the controls with the × button or Escape. The style, intensity and pause setting are saved in this browser when local storage is available.
 
-- **Water** starts at 50% intensity. The ripples line up with the shadow under the ToroFlux and take 9.5 seconds to expand and another 9.5 seconds to contract.
+- **Water** starts at 50% intensity. The ripples scroll with the shadow under the ToroFlux and take 9.5 seconds to expand and another 9.5 seconds to contract.
 - **Wave mesh**, **Stars** and **Depth** use perspective as you scroll in browsers that support CSS scroll timelines. Other browsers keep the same drawings without the scroll effect.
 - **By project** follows the selected card and carries its pattern into the case study. In `src/projects.js`, set a project’s optional `backdrop` to `tide`, `network`, `isometric`, `circuit`, `contours` or `trails`. Leaving it out gives the project a soft glow.
 - **Blueprint** is a static drawing. **Glow** uses gradients. **Plain** restores the original page.
@@ -58,6 +58,8 @@ Edit the `settings` object at the top of the file to tune the sculpture.
 - `public/toroflux.webp` holds the initial pose for reduced motion and unavailable WebGL. If you redesign the mesh, refresh this still separately.
 
 `src/scenes/album.js` shares one renderer between the ToroFlux, album and open project. Each card has a beveled edge and a render target on its front face. When only two projects are featured, the two neighbors show different angles of the same scene. `src/scenes/project.js` frames each project with its own perspective camera. At full size the renderer draws the same scene directly into the case study header, preserving its clock and objects. Rendering pauses when the relevant content is offscreen or the tab is hidden.
+
+On the homepage the canvas spans the sculpture and the cards. During the zoom it fills the viewport. Then `src/Album.vue` uses Vue Teleport to move the same canvas into the project cover. The browser scrolls the canvas with the text, even between animation frames. The renderer measures positions relative to the canvas when the layout changes.
 
 To build another 3D project, point `scene` in the registry at a lazy import like `src/scenes/chat.js` or `src/scenes/rail.js`.
 
@@ -144,6 +146,8 @@ npm run preview
 ```
 
 Open [the production preview](http://127.0.0.1:4180/). The geometry tests verify the ToroFlux curve, deformation and camera framing. The browser tests start and stop a separate Vite preview and use Playwright against the built files. They exercise the profile, email copy and manual selection, responsive album focus, deferred background loading, style changes, saved preferences, scroll effects, all six projects and their backgrounds, scroll alignment, all four chat prompts, in-page screenshot zoom and keyboard dismissal, the crossing walkthrough, all three patrol outcomes, the tour website link, destination controls and stills, local heading and photo edits, itinerary edits and unpublishing, Pivot playback, frame selection, screenshot and links, image centering on desktop and mobile, desktop and touch navigation, camera orbit and reset, refresh, Back and Forward, unknown project URLs, WebGL fallback, reduced motion, opening a card while loading, offscreen pausing and a local-only request check.
+
+The phone scroll test moves the page and measures the canvas before the next animation frame. It checks the sculpture, card, project cover and the return to the album. To check on a phone, swipe quickly in both directions and watch the card next to the Projects heading. Repeat in a project and use Back.
 
 On Windows the tests use installed Edge. On macOS and Linux they use Chromium. If needed, install the Playwright browser in the project with `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium` and use `PLAYWRIGHT_BROWSERS_PATH=0 npm test`. To use installed Chrome instead, set `BROWSER_CHANNEL=chrome` in your shell. The tests enable Chromium’s software WebGL implementation for headless runs.
 

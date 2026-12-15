@@ -117,6 +117,11 @@ watchEffect(cleanup => {
 .dark .backdrop { --a: #47def2; --b: #a28bff }
 .artwork { position: sticky; top: 0; height: 100lvh }
 .case-body .backdrop { position: absolute; opacity: calc(var(--strength) * .42) }
+/* The pool belongs to the sculpture, so both travel with the introduction. */
+#about { position: relative }
+#about > .backdrop:has([data-pattern="water"]) { position: absolute }
+#about .artwork:has([data-pattern="water"]) { position: relative; height: 100% }
+#about [data-pattern="water"] { --level: var(--y) }
 #about:has(> .backdrop) .portrait::before { opacity: .14 }
 .landscape, .art-layer { position: absolute; inset: 0 }
 .landscape {

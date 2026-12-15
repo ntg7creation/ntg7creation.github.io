@@ -83,30 +83,44 @@ export function createAlbum(canvas, stage, onError) {
   let width, height, cardW, cardH, distance
   let position = 0, goal = 0, progress = 0, transition
   let frame, previous, time = 0, running = false
-  let projects = [], portrait, cover, showAlbum = false, coverHeight
+  let projects = [], portrait, showPortrait = false, showAlbum = false, coverHeight
+  let needsLayout = true, stageTop, portraitBox
 
-  function resize() {
-    const anchor = stage?.querySelector('.current')
+  // Use canvas-local coordinates. A scroll moves the canvas with its content,
+  // even when the browser presents several scroll frames between WebGL draws.
+  function layout() {
+    needsLayout = false
+    const anchor = stage.querySelector('.current')
     cardW = anchor?.offsetWidth || 480
     cardH = anchor?.offsetHeight || 580
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio, 2150 / width))
+    const top = stage.getBoundingClientRect().top
+    const art = portrait?.getBoundingClientRect()
+    const space = art ? Math.ceil(top - art.top) : 0
+    canvas.style.setProperty('--portrait-space', space + 'px')
+    const bounds = canvas.getBoundingClientRect()
+    stageTop = top - bounds.top
+    portraitBox = art && {
+      left: art.left - bounds.left, bottom: bounds.bottom - art.bottom,
+      width: art.width, height: art.height,
+    }
+
+    const ratio = Math.min(2, devicePixelRatio, 2150 / Math.max(bounds.width, bounds.height))
+    if (width !== canvas.clientWidth || height !== canvas.clientHeight || renderer.getPixelRatio() !== ratio) {
+      width = canvas.clientWidth
+      height = canvas.clientHeight
+      renderer.setDrawingBufferSize(width,height,ratio)
+    }
     const pixelRatio = Math.min(2, Math.max(1.5, devicePixelRatio), 1100 / cardH)
-    renderer.setSize(width,height,false)
     distance = Math.max(770, width * .95)
     camera.position.z = distance
-    camera.aspect = width / height
     camera.fov = 360 / Math.PI * Math.atan(height / (2 * distance))
     camera.near = distance * .1
     camera.far = distance * 4
-    camera.updateProjectionMatrix()
     // The middle slot carries the small text. The angled views need fewer pixels.
     cards.forEach(({ target }, i) => {
       const scale = i === 2 ? pixelRatio : 1
       target.setSize(Math.ceil(cardW * scale), Math.ceil(cardH * scale))
     })
-    if (!running) renderer.clear()
   }
 
   function prepare(project) {
@@ -128,11 +142,10 @@ export function createAlbum(canvas, stage, onError) {
 
   function drawPortrait() {
     flux ??= createToroFlux()
-    const rect = portrait.getBoundingClientRect()
-    const bottom = height - rect.bottom
-    flux.update(time,rect.width / rect.height)
-    renderer.setViewport(rect.left,bottom,rect.width,rect.height)
-    renderer.setScissor(rect.left,bottom,rect.width,rect.height)
+    const { left, bottom, width: w, height: h } = portraitBox
+    flux.update(time,w/h)
+    renderer.setViewport(left,bottom,w,h)
+    renderer.setScissor(left,bottom,w,h)
     renderer.setScissorTest(true)
     renderer.render(flux.scene,flux.camera)
     renderer.setScissorTest(false)
@@ -141,7 +154,9 @@ export function createAlbum(canvas, stage, onError) {
   }
 
   function drawCards(delta) {
-    const baseY = height/2 - stage.getBoundingClientRect().top - cardH/2
+    // Keep the perspective centered on the cards as the canvas changes size for zoom.
+    const center = mix(stageTop + cardH/2, coverHeight/2, progress)
+    camera.setViewOffset(width,height,0,height/2 - center,width,height)
     const gap = Math.min(42,width * .036)
     const stride = (cardW/2 + gap) * 1.1 + Math.cos(angle) * cardW/2
     const updated = new Set()
@@ -161,8 +176,7 @@ export function createAlbum(canvas, stage, onError) {
       const z = -.1 * distance * away - .5 * cardW * Math.sin(angle * away) + distance * .28 * zoom
       const scale = 1 - .28 * zoom
       const float = (1-progress) * Math.sin(time * 1.06 + slot)
-      const y = mix(baseY,(height-coverHeight)/2,progress)
-      group.position.set(offset * stride,y * (1-z/distance) + float*3,z)
+      group.position.set(offset * stride,float*3,z)
       const lean = (1-away) * (1-progress)
       group.rotation.set(.026*float - tilt.y*.075*lean,
         angle*clamp(offset) + (.13 - away*.08)*float + tilt.x*.22*lean,0)
@@ -190,6 +204,7 @@ export function createAlbum(canvas, stage, onError) {
   }
 
   function tick(now) {
+    if (needsLayout) layout()
     const delta = previous ? Math.min(.1, (now-previous)/1000) : 0
     previous = now
     time += delta
@@ -210,10 +225,10 @@ export function createAlbum(canvas, stage, onError) {
 
     renderer.setViewport(0,0,width,height)
     renderer.clear()
-    if (portrait && progress < 1) drawPortrait()
-    const rect = cover?.getBoundingClientRect()
-    const endH = rect?.height ?? height
-    coverHeight = progress ? mix(coverHeight ?? endH,endH,follow) : height
+    if (showPortrait && portraitBox && progress < 1) drawPortrait()
+    // Ease from the fullscreen zoom into the shorter header. Always fill a growing cover.
+    const easeHeight = progress && (transition || coverHeight > height)
+    coverHeight = easeHeight ? mix(coverHeight ?? height,height,follow) : height
     if (progress === 1) {
       // Keep the same world and clock. Draw directly at page resolution once the card fills the screen.
       const project = projectAt(goal)
@@ -221,16 +236,17 @@ export function createAlbum(canvas, stage, onError) {
       if (preview?.view) {
         if (!project.playback?.paused) preview.time += delta
         preview.view.update(preview.time,width/coverHeight,cardW/cardH,1,orbit)
-        renderer.setViewport(0,height - (rect?.top ?? 0) - coverHeight,width,coverHeight)
+        renderer.setViewport(0,height - coverHeight,width,coverHeight)
         renderer.render(preview.view.scene,preview.view.camera)
       }
     } else if (showAlbum || transition) drawCards(delta)
     frame = requestAnimationFrame(tick)
   }
 
-  function display(portraitElement, stageVisible, header, active) {
+  function display(portraitElement, portraitVisible, stageVisible, active) {
+    needsLayout = true
     portrait = portraitElement
-    cover = header
+    showPortrait = portraitVisible
     showAlbum = stageVisible
     if (running === active) return
     running = active
@@ -238,12 +254,12 @@ export function createAlbum(canvas, stage, onError) {
       previous = undefined
       frame = requestAnimationFrame(tick)
     } else {
+      // Leave the last frame in place for the first instant of a fast reverse scroll.
       cancelAnimationFrame(frame)
-      renderer.clear()
     }
   }
   function dispose() {
-    display(null,false,null,false)
+    display(null,false,false,false)
     transition?.resolve()
     flux?.dispose()
     for (const { view } of previews.values()) view?.dispose()
@@ -258,9 +274,9 @@ export function createAlbum(canvas, stage, onError) {
     renderer.dispose()
   }
 
-  resize()
   return {
-    display, resize, dispose,
+    display, dispose,
+    resize() { needsLayout = true },
     async load(list,slot,direct) {
       projects = list
       position = goal = slot

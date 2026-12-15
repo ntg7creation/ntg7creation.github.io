@@ -405,6 +405,49 @@ for (const mobile of [false, true]) {
   })
 }
 
+test('phone scrolling moves each 3D view with the page before the next animation frame', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  await page.goto(origin)
+  await page.waitForSelector('.stage.ready')
+  const canvas = await page.locator('canvas').elementHandle()
+
+  // Scroll and measure in a single task. A fixed overlay that catches up on the
+  // next requestAnimationFrame would look correct if we waited between these reads.
+  async function checkScroll(selector) {
+    const result = await canvas.evaluate((layer, selector) => {
+      const target = document.querySelector(selector)
+      const scroller = target.closest('.case') ?? document.scrollingElement
+      const start = target.getBoundingClientRect()
+      const view = layer.getBoundingClientRect()
+      scroller.scrollTop += 120
+      return {
+        content: start.top - target.getBoundingClientRect().top,
+        canvas: view.top - layer.getBoundingClientRect().top,
+        fits: view.top <= start.top + 1 && view.bottom >= start.bottom - 1,
+      }
+    }, selector)
+    assert.ok(result.fits, selector + ' must fit in the shared canvas')
+    assert.ok(Math.abs(result.content - 120) < 1)
+    assert.ok(Math.abs(result.canvas - result.content) < 1, selector + ' moved ahead of the scene')
+  }
+
+  const pool = page.locator('#about [data-pattern="water"] svg').first()
+  await pool.waitFor()
+  await checkScroll('.portrait')
+  const water = await pool.boundingBox()
+  const portrait = await page.locator('.portrait').boundingBox()
+  assert.ok(Math.abs(water.y + water.height / 2 - portrait.y - portrait.height) < 2)
+  await page.evaluate(() => scrollTo(0, document.querySelector('#projects').offsetTop - 320))
+  await checkScroll('.current')
+  await page.locator('.current').tap()
+  await page.waitForSelector('.case.live .cover')
+  await checkScroll('.cover')
+  await page.goBack()
+  await page.waitForSelector('html:not(.locked) .stage.ready')
+  await checkScroll('.current')
+  assert.equal(await page.locator('canvas').count(), 1)
+})
+
 test('downward scrolling settles near Projects and keeps the carousel selection', async t => {
   const page = await visit(t, { viewport: { width: 1280, height: 720 } })
   await page.goto(origin)
