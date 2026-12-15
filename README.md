@@ -19,6 +19,8 @@ The ToroFlux turns around its center automatically as the loops open and close. 
 
 Choose **All projects**, press Escape or use browser Back to return. Reduced motion and unavailable WebGL 2 give still artwork and ordinary project links.
 
+The portfolio opens in dark mode, even when the device uses a light theme. Use the sun or moon in the header to change it. Only an explicit choice is saved in `portfolio-theme`. Older versions saved `theme=light` automatically, so that key is ignored. When storage is blocked, the switch still works until the next page load.
+
 ## Backgrounds
 
 Select **Background** in the homepage header to try the styles. The controls stay at the bottom while you scroll or move through the album. Use **Intensity** to adjust the effect. The pause button affects only the background. Close the controls with the × button or Escape. The style, intensity and pause setting are saved in this browser when local storage is available.
@@ -117,7 +119,7 @@ The portfolio disables Vite environment file loading. Keep provider settings on 
 
 The portfolio uses a root URL such as [ntg7creation.github.io](https://ntg7creation.github.io/). Put the contents of this directory at the root of a GitHub repository named `<username>.github.io`. The npm package stays private to prevent accidental publishing to npm. GitHub repository visibility is a separate setting.
 
-1. In the repository’s **Settings → Pages**, choose **GitHub Actions** as the source.
+1. In the repository’s **Settings → Pages**, choose **GitHub Actions** as the source. If the published HTML loads `/src/main.js` or project URLs return 404, check this setting first. Publishing the root of `main` serves the unbuilt Vue project and can overwrite a successful workflow deployment.
 2. Push to `main` or run **Publish portfolio to GitHub Pages** from the Actions tab.
 3. Open the URL in the deployment summary. Check the homepage and refresh a case study such as `/projects/warehouse-mas/`.
 

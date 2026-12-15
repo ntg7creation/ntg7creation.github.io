@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Choose the palette before the stylesheet or the Vue bundle loads.
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch {}
+    </script>
+    <style>html.dark { color-scheme: dark; background-color: #0d111c }</style>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="Natai Ella is a full-stack developer working in computer graphics and AI. Explore 3D simulations, game animation tools and web apps." />
     <link rel="icon" href="/monogram.svg" type="image/svg+xml" />

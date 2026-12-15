@@ -21,7 +21,7 @@ const socials = [
 ].filter(link => link.href)
 const contact = ref(null)
 const photo = ref(profile.photo)
-const dark = ref(false)
+const dark = ref(document.documentElement.classList.contains('dark'))
 const menu = ref(false)
 const Background = shallowRef(null)
 const backgroundButton = ref(null)
@@ -49,11 +49,10 @@ if (import.meta.env.PROD && import.meta.env.VERCEL_PRODUCTION) {
   watch([detail, missing], () => pageview({ path: location.pathname }), { immediate: true })
 }
 
-try { dark.value = localStorage.getItem('theme') === 'dark' } catch {}
 watch(dark, value => {
   document.documentElement.classList.toggle('dark', value)
-  try { localStorage.setItem('theme', value ? 'dark' : 'light') } catch {}
-}, { immediate: true })
+  try { localStorage.setItem('portfolio-theme', value ? 'dark' : 'light') } catch {}
+})
 watch(locked, value => {
   document.documentElement.classList.toggle('locked', value)
   if (value) comparing.value = false

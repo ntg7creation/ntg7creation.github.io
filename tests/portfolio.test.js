@@ -179,6 +179,54 @@ test('the profile shows the configured name, headline and contact links on a sma
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
 
+test('dark is the first paint and only an explicit choice is saved across routes', async t => {
+  const page = await visit(t, { colorScheme: 'light', reducedMotion: 'reduce' })
+  // The previous release wrote "light" on every initial visit.
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'))
+  const colors = () => page.evaluate(() => ({
+    dark: document.documentElement.classList.contains('dark'),
+    saved: localStorage.getItem('portfolio-theme'),
+  }))
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/assets/index-*.js', async route => {
+    await gate
+    await route.continue()
+  }, { times: 1 })
+  await page.goto(origin, { waitUntil: 'commit' })
+  try {
+    await page.waitForSelector('#app', { state: 'attached' })
+    assert.equal(await page.locator('.theme').count(), 0)
+    assert.deepEqual(await colors(), { dark: true, saved: null })
+    assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(13, 17, 28)')
+  } finally {
+    release()
+  }
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  assert.deepEqual(await colors(), { dark: false, saved: 'light' })
+  await page.goto(origin + '/projects/mcp-multi-agent/')
+  await page.waitForSelector('.case .replay')
+  assert.deepEqual(await colors(), { dark: false, saved: 'light' })
+  await page.goto(origin)
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Use light theme' }).waitFor()
+  assert.deepEqual(await colors(), { dark: true, saved: 'dark' })
+})
+
+test('the theme switch works when storage is blocked', async t => {
+  const page = await visit(t, { viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' })
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Storage disabled', 'SecurityError') },
+  }))
+  await page.goto(origin)
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  assert.equal(await page.locator('html.dark').count(), 0)
+  await page.reload()
+  await page.getByRole('button', { name: 'Use light theme' }).waitFor()
+  assert.equal(await page.locator('html.dark').count(), 1)
+})
+
 test('email opens on this page, copies the address and still offers a mail app', async t => {
   if (!profile.email) return t.skip('Profile has no email')
   const page = await visit(t, { reducedMotion: 'reduce' })
