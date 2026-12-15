@@ -41,11 +41,13 @@ const bot = computed(() => turn.value.botId === 'pirate-general' ? 'Pirate Chat'
   </section>
   <section>
     <h2>What the wrapper handles</h2>
-    <p>I kept the React widget small. It sends the message and a bot ID, then includes a session ID on
-      follow-up questions. The Express server picks the bot’s instructions, assigns the user’s role and
-      keeps the conversation history. It rejects extra fields and sessions that belong to another bot.</p>
-    <p>In demo mode, <code>server/policy.mjs</code> picks a reply locally. In live mode,
-      <code>server/llm.mjs</code> asks the model for an answer, a decision and the IDs of any sources it used.</p>
+    <p>The online playground and the embedded chat use the same React component. Both match questions
+      to saved replies in the browser, so you can try the two bots without an API key.</p>
+    <p>In the version on GitHub, you can also run the Express server. The widget sends a message and
+      a bot ID, then includes a session ID on follow-up questions. The server chooses the instructions,
+      assigns the user’s role and keeps each bot’s conversation separate.</p>
+    <p>If you enable live AI with your own key on the server, the wrapper asks the model for an answer,
+      a decision and the IDs of any sources it used.</p>
     <p>Before a shop answer reaches the customer, the wrapper checks those IDs against the catalog.
       If a citation is missing or points to an entry that doesn’t exist, the customer gets the
       “I don’t know” reply. A valid ID tells me the entry exists. I still need to check that it supports what the bot said.</p>

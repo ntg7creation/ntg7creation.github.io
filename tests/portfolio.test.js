@@ -78,7 +78,19 @@ async function checkStudy(page, slug, live = true) {
   }
   assert.equal(await page.locator('.case').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   if (slug === 'chat-wrapper' || slug === 'mcp-multi-agent') {
-    assert.equal(await page.locator('.case :is(#run, [href="#run"], [download], a[target])').count(), 0)
+    const name = slug === 'chat-wrapper' ? 'chatwrapper' : 'mcp-multi-agent'
+    const links = page.locator('.demo-links')
+    const demo = links.getByRole('link', { name: name === 'chatwrapper' ? 'Try ChatWrapper' : 'Open rail planner' })
+    const source = links.getByRole('link', { name: 'View on GitHub' })
+    assert.equal(await demo.getAttribute('href'), 'https://' + name + '.vercel.app/')
+    assert.equal(await source.getAttribute('href'), 'https://github.com/ntg7creation/' + name)
+    for (const link of [demo, source]) {
+      assert.equal(await link.getAttribute('target'), '_blank')
+      assert.match(await link.getAttribute('rel'), /noopener/)
+      assert.ok(await link.isVisible())
+    }
+    assert.match(await links.innerText(), /prewritten/)
+    assert.equal(await page.locator('.case :is(#run, [href="#run"], [download], iframe)').count(), 0)
     assert.doesNotMatch(await page.locator('.case').innerText(), /run locally|try it on your machine|cd templates|npm ci|127\.0\.0\.1/i)
   }
   if (slug === 'chat-wrapper') {

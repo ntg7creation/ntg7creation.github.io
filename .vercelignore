@@ -1,0 +1,9 @@
+.env*
+**/.env*
+**/*.pem
+node_modules/
+dist/
+.validation/
+tests/
+*.log
+*.zip

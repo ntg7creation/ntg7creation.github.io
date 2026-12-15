@@ -37,7 +37,7 @@ The picker and effects load separately from the introduction. `src/Background.vu
 - Edit the `education` array in `src/profile.js` to change degrees, studies and certificates. Each entry has a `title` and `detail`. Use `period` for a date range or add `href` and `linkLabel` for a credential link. The certificate opens in a new tab when a visitor follows the link.
 - Add entries in the same format to `blog` or `tech` to show those sections. An empty array hides the section and its navigation link.
 - `src/projects.js` is the project registry. Array order controls both the album and the fallback links. The current order is Roniella Tours, Warehouse MAS, ChatWrapper, MCP Multi-Agent, TurboPi Patrol and Pivot Motion Studio. Set `featured: false` to list an item below it. Set `hidden: true` to remove it from navigation and routing.
-- To add a project, copy a registry entry and change its unique URL slug, title, tags, summary and artwork path. Put a wide cover in `public/` and a Vue case study in `src/studies/`. Set `study` to its async import. For a hosted project, set `demoUrl` to its public URL. Use `demoLabel` to customize the **Visit site** link. Omit the URL for projects with only a walkthrough or a recording. A project without a `scene` uses the cover art.
+- To add a project, copy a registry entry and change its unique URL slug, title, tags, summary and artwork path. Put a wide cover in `public/` and a Vue case study in `src/studies/`. Set `study` to its async import. For a hosted project, set `demoUrl` to its public URL. Use `demoLabel` to customize the **Visit site** link. For a replay, supply `repoUrl` for a GitHub button and `demoHint` for a short prompt beside the demo link. Omit the URL for projects with only a walkthrough or a recording. A project without a `scene` uses the cover art.
 - `src/App.vue` owns section alignment and browser history. `src/Album.vue` handles gestures, visibility and fallbacks. `src/CaseStudy.vue` shares the case study layout, camera controls, optional screenshot gallery and external site links.
 - During development, `vite.config.js` routes Vue imports through `src/vue-runtime.js`. This keeps the homepage and lazy case studies on one Vue runtime if Vite optimizes dependencies again while a tab is open. Production builds use Vue directly.
 - `src/style.css` defines the responsive layout, light and dark themes and a locally bundled DM Sans font. See [artwork and prompts](ARTWORK.md) for the fallback images.
@@ -104,7 +104,7 @@ To build another 3D project, point `scene` in the registry at a lazy import like
 
 ChatWrapper’s **View screenshots** shortcut leads to captures of the playground and the example host page. The four prompts below the gallery each show the original widget, its transcript and the server’s decision. `src/Screenshot.vue` enlarges each capture over the current page. Click beside it, use the close button or press Escape to return to the same prompt and scroll position. The URL stays the same. Only local PNG files and saved replies are used.
 
-[ChatWrapper](http://127.0.0.1:5180/projects/chat-wrapper) and [MCP Multi-Agent](http://127.0.0.1:5180/projects/mcp-multi-agent) are recorded walkthroughs. The portfolio offers no download or local setup for either demo and never contacts a model or demo server. The recordings came from `templates/chatwrapper` and `templates/javascript/mcp-multi-agent` in the separate templates repository.
+[ChatWrapper](https://chatwrapper.vercel.app/) and [MCP Multi-Agent](https://mcp-multi-agent.vercel.app/) each have a public browser demo and a source link. The portfolio keeps the original recorded walkthroughs and contacts neither demo when browsing. The public demos use prewritten replies. Optional live AI runs on a local server with the visitor’s own key. See [ChatWrapper on GitHub](https://github.com/ntg7creation/chatwrapper) and [MCP Multi-Agent on GitHub](https://github.com/ntg7creation/mcp-multi-agent) for setup.
 
 `src/replays.js` contains selected public fields from local runs. To refresh the examples, keep only those fields and omit session IDs and environment settings.
 
@@ -127,7 +127,7 @@ GitHub Pages and Vercel can build from the same repository. The Pages build send
 
 ## Deploy on Vercel
 
-For a standalone repository, use the repository root in Vercel. When deploying from the Templates repository, select `templates/javascript/portfolio` instead. Use the Vite preset, `npm run build` and the `dist` output directory. The rewrite in `vercel.json` serves the app for direct project URLs and leaves assets and analytics endpoints alone.
+Use a separate Vercel project named `natai-ella-portfolio`. Run `npx.cmd --yes vercel@latest deploy --prod --project natai-ella-portfolio` from the standalone repository after creating the project. The Vite build publishes `dist/` and rewrites project URLs to `index.html`. Vercel ignores the local settings, tests, build artifacts and validation files listed in `.vercelignore`. The older Vercel project named `portfolio` is independent.
 
 Enable [Web Analytics in the Vercel project](https://vercel.com/docs/analytics/quickstart) before deploying. If the site is already deployed, redeploy after enabling analytics. Check the project's Analytics tab after visiting the live site.
 

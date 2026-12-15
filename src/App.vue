@@ -60,7 +60,7 @@ watch(locked, value => {
 }, { immediate: true })
 watch([detail, missing], () => {
   const title = missing.value ? 'Page not found' : detail.value?.title
-  document.title = title ? title + ' — ' + profile.name : profile.name + ' — ' + profile.role
+  document.title = title ? title + ' — ' + profile.name : profile.name + ' Portfolio — ' + profile.role
 }, { immediate: true })
 
 // Finish a downward scroll only when a section is just ahead. Never pull

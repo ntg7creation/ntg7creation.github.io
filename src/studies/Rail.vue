@@ -17,10 +17,12 @@ const steps = [
 <template>
   <section>
     <h2>How Route gets a price</h2>
-    <p>Route knows the timetable, but only Fare knows the ticket prices. I gave each agent a tool
-      the other can use through the Model Context Protocol (MCP). They run in separate Node.js processes.</p>
-    <p>Watch for <code>tools/call</code> in the exchange below. That’s when Route asks for a quote.
-      I recorded this trip in mock mode. The replies follow local rules, and the MCP calls are real.</p>
+    <p>In the planner, the gold envelope is a question and the mint parcel is the reply.
+      Pick <strong>Step by step</strong> to pause at each handoff. Watch for <code>tools/call</code>.
+      That’s when Route asks Fare how much two tickets cost.</p>
+    <p>I recorded the exchange below with the two Node.js agents from the GitHub project.
+      They used the Model Context Protocol (MCP) to discover and call each other’s tools.
+      The price came from a local fare table, so this run needed no AI key.</p>
     <div class="replay">
       <div class="eyebrow"><Icon name="replay" /> Replay · Mock mode</div>
       <h3>Central to {{ trip.destination }}</h3>
@@ -46,9 +48,9 @@ const steps = [
   <section>
     <h2>What changes if Fare leads?</h2>
     <p>Fare can work out the price on its own. This time it calls Route’s <code>find_train</code>
-      tool over MCP to get the timetable. The dashboard shows Fare sending the request and
-      Route returning the train details.</p>
-    <p>Both agents use the same two functions in <code>server/mcp.mjs</code>.
+      tool over MCP to get the timetable. Switch the lead to <strong>Fare agent</strong> in the
+      demo and the train carries the question across the bridge in the opposite direction.</p>
+    <p>When you run the project locally, both agents use the same two functions in <code>server/mcp.mjs</code>.
       <code>planTrip</code> finds the other agent’s tool over Streamable HTTP and <code>serveTool</code>
       answers the call. In live mode, the lead checks the model’s arguments against the original trip.
       Both agents stream their side of the exchange to the dashboard through <code>/api/events</code>.</p>

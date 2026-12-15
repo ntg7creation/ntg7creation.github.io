@@ -9,9 +9,10 @@ const emit = defineEmits(['back','orbit'])
 const studyProps = computed(() => {
   const { demoUrl, repoUrl, replay, tour } = props.project
   if (tour) return { stops: tour.stops }
+  if (replay) return { replay }
   if (repoUrl) return { demoUrl, repoUrl }
   if (demoUrl) return { demoUrl }
-  return replay ? { replay } : {}
+  return {}
 })
 const tour = props.project.tour
 const stop = computed(() => tour?.stops[tour.index])
@@ -66,7 +67,7 @@ onMounted(() => heading.value.focus({ preventScroll: true }))
             </button>
           </div>
           <a v-if="project.screenshots?.length" class="jump" href="#screenshots" @click.prevent="showScreenshots">View screenshots ↓</a>
-          <a v-else-if="project.demoUrl" class="jump" :href="project.demoUrl" target="_blank" rel="noopener noreferrer">{{ project.demoLabel || 'Visit site' }} ↗</a>
+          <a v-else-if="project.demoUrl && !project.replay" class="jump" :href="project.demoUrl" target="_blank" rel="noopener noreferrer">{{ project.demoLabel || 'Visit site' }} ↗</a>
         </div>
         <div class="cover-title">
           <div class="eyebrow">{{ projectLabel(project) || 'Case study' }}</div>
@@ -86,6 +87,17 @@ onMounted(() => heading.value.focus({ preventScroll: true }))
     <div ref="paper" class="case-body">
       <div class="story">
       <p class="lead">{{ project.summary }}</p>
+      <div v-if="project.replay && project.demoUrl" class="demo-links">
+        <div class="demo-actions">
+          <a class="primary" :href="project.demoUrl" target="_blank" rel="noopener noreferrer">
+            {{ project.demoLabel || 'Open demo' }} <Icon name="open" />
+          </a>
+          <a v-if="project.repoUrl" class="source-link" :href="project.repoUrl" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" /> View on GitHub
+          </a>
+        </div>
+        <p v-if="project.demoHint" class="note">{{ project.demoHint }}</p>
+      </div>
       <section v-if="project.screenshots?.length" id="screenshots" ref="screenshots" tabindex="-1" aria-labelledby="shots-label">
         <h2 id="shots-label" class="eyebrow">The widget in action</h2>
         <div class="screens">

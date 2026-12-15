@@ -5,7 +5,7 @@ export const profile = {
   intro: 'I build 3D interfaces for the web and write the APIs behind them. I also work on AI agents and tools for animating game characters.',
   photo: '',
   linkedin: 'https://www.linkedin.com/in/natai-pinhas-ella-822191a4/',
-  github: '',
+  github: 'https://github.com/ntg7creation',
   email: 'ntg7creation@gmail.com',
 
   // Education entries can include a period or an external credential link.
