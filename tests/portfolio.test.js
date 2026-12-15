@@ -48,6 +48,23 @@ const expectedBackdrops = {
   'pivot-motion-studio': 'trails',
 }
 const slugs = Object.keys(expectedBackdrops)
+
+async function checkCenteredImage(image) {
+  await image.scrollIntoViewIfNeeded()
+  await image.evaluate(el => el.decode())
+  const { centered, fits } = await image.evaluate(el => {
+    const story = el.closest('.story').getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    return {
+      centered: Math.abs(rect.left + rect.width / 2 - story.left - story.width / 2) < 1,
+      fits: rect.width > 0 && rect.width <= story.width,
+    }
+  })
+  assert.ok(centered && fits, 'Image should be centered inside the article')
+  // Bring the cover back into view so the 3D tour can resume after the image check.
+  await image.evaluate(el => el.closest('.case').scrollTop = 0)
+}
+
 async function checkStudy(page, slug, live = true) {
   await page.waitForURL('**/projects/' + slug)
   await page.waitForSelector('.case .replay')
@@ -60,7 +77,12 @@ async function checkStudy(page, slug, live = true) {
     assert.equal(await page.locator('.case.live').count(), 0)
   }
   assert.equal(await page.locator('.case').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+  if (slug === 'chat-wrapper' || slug === 'mcp-multi-agent') {
+    assert.equal(await page.locator('.case :is(#run, [href="#run"], [download], a[target])').count(), 0)
+    assert.doesNotMatch(await page.locator('.case').innerText(), /run locally|try it on your machine|cd templates|npm ci|127\.0\.0\.1/i)
+  }
   if (slug === 'chat-wrapper') {
+    assert.equal(await page.locator('.chat-replay').evaluate(el => getComputedStyle(el).display), 'grid')
     assert.match(await page.locator('.quote').innerText(), /years at C/)
     await page.getByRole('button', { name: 'What products do you have?' }).click()
     assert.match(await page.locator('.trace').innerText(), /KB-002/)
@@ -80,9 +102,13 @@ async function checkStudy(page, slug, live = true) {
     assert.match(await page.locator('.patrol').innerText(), /ADMIRING/)
     assert.match(await page.locator('.case-body').innerText(), /\/tracking\/info/)
   } else if (slug === 'roniella-tours') {
-    assert.match(await page.locator('.cover .eyebrow').textContent(), /Tour company website · Pre-launch/)
+    assert.equal(await page.locator('.cover .eyebrow').textContent(), 'Tour company website')
     assert.equal(await page.getByRole('button', { name: 'Next destination' }).count(), 1)
-    assert.equal(await page.locator('.case .jump, .case #run, .case a[target], .case iframe').count(), 0)
+    const site = page.getByRole('link', { name: 'Visit site' })
+    assert.equal(await site.getAttribute('href'), 'https://roniella-web.vercel.app/')
+    assert.equal(await site.getAttribute('target'), '_blank')
+    await site.click({ trial: true })
+    await checkCenteredImage(page.locator('.editor .banner img'))
     const story = await page.locator('.case-body').innerText()
     assert.match(story, /phone.*Google Drive.*search title/is)
     assert.doesNotMatch(story, /WordPress|migration/i)
@@ -93,6 +119,8 @@ async function checkStudy(page, slug, live = true) {
     assert.equal(await page.locator('.links .primary').getAttribute('href'), studio + '?clip=side-kick-right')
     assert.equal(await page.getByRole('link', { name: 'View on GitHub' }).getAttribute('href'), 'https://github.com/ntg7creation/pivot-motion-studio')
     assert.match(await page.locator('.motion').innerText(), /Right side kick/)
+    assert.equal(await page.locator('.motion').evaluate(el => getComputedStyle(el).display), 'grid')
+    await checkCenteredImage(page.locator('figure .screenshot img'))
     assert.equal(await page.getByRole('button', { name: 'Pause clip' }).count(), live ? 1 : 0)
     if (!live) await page.locator('.cover').evaluate(async el => {
       const still = new Image()
@@ -510,7 +538,8 @@ test('Roniella Tours illustrates an itinerary edit and withdrawal offline', asyn
   await page.goto(origin)
   const link = page.locator('.alternatives a[href$="roniella-tours"]')
   await link.waitFor()
-  assert.match(await link.textContent(), /Pre-launch/)
+  assert.match(await link.textContent(), /Tour company website/)
+  assert.doesNotMatch(await link.textContent(), /Pre-launch/)
   await link.evaluate(async el => {
     const still = new Image()
     still.src = getComputedStyle(el).backgroundImage.split('"')[1]
@@ -547,6 +576,39 @@ test('Roniella Tours illustrates an itinerary edit and withdrawal offline', asyn
     else assert.match(await example.locator('.itinerary').innerText(), /Tour unavailable/)
     assert.equal(await page.locator('.case').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   }
+})
+
+test('desktop clicks update the active example, image, pose and timeline', async t => {
+  const page = await visit(t, { viewport: { width: 1600, height: 900 }, colorScheme: 'dark' })
+  await page.goto(origin + '/projects/chat-wrapper')
+  const examples = page.locator('.chat-replay .prompts button')
+  const screenshots = new Set()
+  const responses = new Set()
+  for (const index of [1, 2, 3, 0]) {
+    const button = examples.nth(index)
+    await button.click()
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('.chat-replay [aria-pressed=true]').count(), 1)
+    screenshots.add(await page.locator('.chat-shot img').getAttribute('src'))
+    responses.add(await page.locator('.quote').innerText())
+  }
+  assert.equal(screenshots.size, 4)
+  assert.equal(responses.size, 4)
+  await page.goto(origin + '/projects/pivot-motion-studio')
+  const markers = page.locator('.motion .prompts button')
+  const poses = new Set()
+  const notes = new Set()
+  for (const [index, frame] of [[3, 100], [0, 33], [1, 56], [2, 79]]) {
+    const marker = markers.nth(index)
+    await marker.click()
+    assert.equal(await marker.getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('.motion [aria-pressed=true]').count(), 1)
+    assert.equal(await page.getByRole('slider', { name: 'Animation frame' }).inputValue(), String(frame))
+    poses.add(await page.locator('.pose g:last-of-type polyline').getAttribute('points'))
+    notes.add(await page.locator('.motion [aria-live]').innerText())
+  }
+  assert.equal(poses.size, 4)
+  assert.equal(notes.size, 4)
 })
 
 test('Pivot plays the clip locally and the frame inspector works without WebGL', async t => {

@@ -49,7 +49,7 @@ const pose = computed(() => paths.map(path => path.map(name => point(name, frame
     <p>Drag the slider or pick a moment in the kick. The dotted line shows where the ankle travels.
       Each frame lasts 1/60 of a second.</p>
     <div class="replay motion">
-      <div class="pose">
+      <div id="kick-pose" class="pose">
         <svg viewBox="0 0 280 258" role="img" :aria-label="'Right side kick, frame ' + frame">
           <path v-for="n in 9" :key="n" :d="'M0 '+ (237 - (n-1)*28) +'h280'" stroke="#ffffff13" />
           <path d="M18 237H262" stroke="#93adea" />
@@ -68,7 +68,8 @@ const pose = computed(() => paths.map(path => path.map(name => point(name, frame
         <div class="eyebrow">Clip replay · 60 FPS</div>
         <h3>{{ clip.name }}</h3>
         <div class="prompts" role="group" aria-label="Jump to a motion marker">
-          <button v-for="marker of clip.markers" :key="marker.frame" :aria-pressed="frame === marker.frame"
+          <button v-for="marker of clip.markers" :key="marker.frame" type="button"
+            :aria-pressed="frame === marker.frame" aria-controls="kick-pose"
             @click="frame = marker.frame">{{ marker.label }} <small>{{ marker.frame }}</small></button>
         </div>
         <p aria-live="polite">{{ notes[phase] }}</p>
@@ -106,11 +107,11 @@ input { width: 100%; cursor: ew-resize; accent-color: #ff985d; margin: 0; height
 .motion h3 { margin: 10px 0 0 }
 .motion p { font-size: 16px; margin-top: 12px }
 .motion .prompts { display: grid; grid-template-columns: 1fr 1fr; margin: 16px 0 0; gap: 8px }
-.prompts button { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 11px 14px }
+.prompts button { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 44px; padding: 11px 14px }
 .prompts small { font: 13px var(--mono) }
-figure { max-width: 660px; margin: 26px auto }
+figure { width: min(100%, 720px); margin: 26px auto }
 figure :deep(img) { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line) }
-figcaption { display: flex; align-items: center; gap: 8px; color: var(--muted); margin-top: 10px; font-size: 15px }
+figcaption { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--muted); margin-top: 10px; font-size: 15px }
 figcaption svg { flex: none; color: var(--blue) }
 .links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 24px }
 .links a:last-child { display: flex; align-items: center; gap: 8px; font-weight: 600 }

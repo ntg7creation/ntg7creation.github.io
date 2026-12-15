@@ -37,32 +37,10 @@ function move(event) {
   drag = event
 }
 const heading = ref(null)
-const run = ref(null)
-const launch = ref(null)
 const screenshots = ref(null)
 function showScreenshots() {
   screenshots.value.focus({ preventScroll: true })
   screenshots.value.scrollIntoView({ block: 'start' })
-}
-const copied = ref(false)
-const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-const commands = computed(() => [
-  'cd ' + props.project.source,
-  'npm ci',
-  props.project.start,
-].join('\n'))
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(commands.value)
-    copied.value = true
-    setTimeout(() => copied.value = false, 2000)
-  } catch {
-    const range = document.createRange()
-    range.selectNodeContents(run.value)
-    const selection = getSelection()
-    selection.removeAllRanges()
-    selection.addRange(range)
-  }
 }
 onMounted(() => heading.value.focus({ preventScroll: true }))
 </script>
@@ -88,7 +66,6 @@ onMounted(() => heading.value.focus({ preventScroll: true }))
             </button>
           </div>
           <a v-if="project.screenshots?.length" class="jump" href="#screenshots" @click.prevent="showScreenshots">View screenshots ↓</a>
-          <a v-else-if="project.start" class="jump" href="#run" @click.prevent="launch.focus()">Run locally ↓</a>
           <a v-else-if="project.demoUrl" class="jump" :href="project.demoUrl" target="_blank" rel="noopener noreferrer">{{ project.demoLabel || 'Visit site' }} ↗</a>
         </div>
         <div class="cover-title">
@@ -121,21 +98,6 @@ onMounted(() => heading.value.focus({ preventScroll: true }))
         </div>
       </section>
       <component :is="project.study" v-bind="studyProps" />
-      <section v-if="project.start" id="run" ref="launch" class="launch" tabindex="-1">
-        <h2>Try it on your machine</h2>
-        <p>You’ll need Node.js 22.12 or later and a copy of the templates repository.
-          The default setting, <code>{{ project.mode }}</code>, lets you try the demo without an API key.
-          Start in the root of the repository.</p>
-        <div class="commands">
-          <pre><code ref="run">{{ commands }}</code></pre>
-          <button class="circle" :aria-label="copied ? 'Copied' : 'Copy commands'" @click="copy"><Icon :name="copied ? 'check' : 'copy'"/></button>
-        </div>
-        <p>When the server is ready, open
-          <a v-if="local" :href="project.url" target="_blank" rel="noopener">{{ project.url }} <Icon name="open"/></a>
-          <code v-else>{{ project.url }}</code>.
-          {{ project.tryIt }}</p>
-        <p class="note">If PowerShell blocks npm, use <code>npm.cmd</code>. To connect a live model, follow the demo’s README and put your API key in <code>server/.env</code>.</p>
-      </section>
       <a class="primary" href="/#projects" @click.exact.prevent="$emit('back')"><Icon name="left" /> All projects</a>
       </div>
     </div>

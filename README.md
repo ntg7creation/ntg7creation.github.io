@@ -37,8 +37,9 @@ The picker and effects load separately from the introduction. `src/Background.vu
 - Edit the `education` array in `src/profile.js` to change degrees, studies and certificates. Each entry has a `title` and `detail`. Use `period` for a date range or add `href` and `linkLabel` for a credential link. The certificate opens in a new tab when a visitor follows the link.
 - Add entries in the same format to `blog` or `tech` to show those sections. An empty array hides the section and its navigation link.
 - `src/projects.js` is the project registry. Array order controls both the album and the fallback links. The current order is Roniella Tours, Warehouse MAS, ChatWrapper, MCP Multi-Agent, TurboPi Patrol and Pivot Motion Studio. Set `featured: false` to list an item below it. Set `hidden: true` to remove it from navigation and routing.
-- To add a project, copy a registry entry and change its unique URL slug, title, tags, summary and artwork path. Put a wide cover in `public/` and a Vue case study in `src/studies/`. Set `study` to its async import. For a hosted demo, set `demoUrl` to its public URL and omit `start`. Set `demoLabel` to customize the link text. The default is **Visit site**. For a case study without a runnable demo, omit both fields. A project without a `scene` uses the cover art.
-- `src/App.vue` owns section alignment and browser history. `src/Album.vue` handles gestures, visibility and fallbacks. `src/CaseStudy.vue` shares the case study layout, camera controls, optional screenshot gallery and local launch instructions.
+- To add a project, copy a registry entry and change its unique URL slug, title, tags, summary and artwork path. Put a wide cover in `public/` and a Vue case study in `src/studies/`. Set `study` to its async import. For a hosted project, set `demoUrl` to its public URL. Use `demoLabel` to customize the **Visit site** link. Omit the URL for projects with only a walkthrough or a recording. A project without a `scene` uses the cover art.
+- `src/App.vue` owns section alignment and browser history. `src/Album.vue` handles gestures, visibility and fallbacks. `src/CaseStudy.vue` shares the case study layout, camera controls, optional screenshot gallery and external site links.
+- During development, `vite.config.js` routes Vue imports through `src/vue-runtime.js`. This keeps the homepage and lazy case studies on one Vue runtime if Vite optimizes dependencies again while a tab is open. Production builds use Vue directly.
 - `src/style.css` defines the responsive layout, light and dark themes and a locally bundled DM Sans font. See [artwork and prompts](ARTWORK.md) for the fallback images.
 
 ## Three.js scenes
@@ -80,7 +81,7 @@ To build another 3D project, point `scene` in the registry at a lazy import like
 
 ## Roniella Tours
 
-[Roniella Tours](http://127.0.0.1:5180/projects/roniella-tours) is a pre-launch case study. The portfolio runs entirely locally and does not connect to the travel site, its API or Supabase. To link the site after launch, remove `status: 'Pre-launch'` and add `demoUrl` with the public URL in `src/projects.js`. Update the pre-launch link checks in `tests/portfolio.test.js` at the same time.
+[Roniella Tours](http://127.0.0.1:5180/projects/roniella-tours) links to the [tour company website](https://roniella-web.vercel.app/) through **Visit site**. The destination controls and sample editor run locally. Only following the link opens the website.
 
 - The album and expanded scene cycle between Samarkand, Beijing and Athens. Use **Previous destination** or **Next destination** on the project page to choose a stop and hold it. **Play tour** resumes the loop. **Pause tour** holds the current destination while the camera remains interactive. Reduced motion and WebGL fallback show manually switchable stills.
 - `src/projects.js` lists the destinations and still covers. `src/tour.js` tracks the active stop using the scene’s visible time. `src/scenes/roniella.js` rotates the landmarks, blends the lighting and moves the distant skyline. `src/scenes/landmarks.js` builds the Temple of Heaven and the Parthenon. Keep the model, skyline and color arrays in the same order as the destinations.
@@ -103,19 +104,14 @@ To build another 3D project, point `scene` in the registry at a lazy import like
 
 ChatWrapper’s **View screenshots** shortcut leads to captures of the playground and the example host page. The four prompts below the gallery each show the original widget, its transcript and the server’s decision. `src/Screenshot.vue` enlarges each capture over the current page. Click beside it, use the close button or press Escape to return to the same prompt and scroll position. The URL stays the same. Only local PNG files and saved replies are used.
 
-Both local case studies include launch instructions for visitors with the source. The app never starts either server or sends a model request. Run an original demo in a separate terminal from its source directory in the templates repository. Check the indicated mode before submitting anything if you previously enabled a live provider.
-
-| Project | Source directory | Setup and start | Local UI |
-| --- | --- | --- | --- |
-| [ChatWrapper](http://127.0.0.1:5180/projects/chat-wrapper) | `templates/chatwrapper` | `npm ci` then `npm run dev` | [Playground](http://127.0.0.1:5173/) |
-| [MCP Multi-Agent](http://127.0.0.1:5180/projects/mcp-multi-agent) | `templates/javascript/mcp-multi-agent` | `npm ci` then `npm start` | [Dashboard](http://127.0.0.1:3210/) |
+[ChatWrapper](http://127.0.0.1:5180/projects/chat-wrapper) and [MCP Multi-Agent](http://127.0.0.1:5180/projects/mcp-multi-agent) are recorded walkthroughs. The portfolio offers no download or local setup for either demo and never contacts a model or demo server. The recordings came from `templates/chatwrapper` and `templates/javascript/mcp-multi-agent` in the separate templates repository.
 
 `src/replays.js` contains selected public fields from local runs. To refresh the examples, keep only those fields and omit session IDs and environment settings.
 
 1. In ChatWrapper, use `CHAT_MODE=demo`. Choose **Tell me a pirate joke** in Pirate Chat and each of the three initial suggestions in Pipebeard Support. The prompts come from `frontend/src/botOptions.js`. `ChatWidget.jsx` calls `POST /api/chat` and `server/policy.mjs` supplies the local replies. To refresh the screenshots, follow [the capture notes](ARTWORK.md#chatwrapper-screenshots).
 2. In the MCP demo, use `AGENT_MODE=mock`. Choose Route as lead, Northport and two passengers. The dashboard sends `POST /api/run` and displays both agents’ `/api/events` streams. In `server/mcp.mjs`, Route discovers and invokes Fare’s `quote_fare`, then runs its own `find_train` lookup. See `server/rail.mjs` for the fictional schedule and prices.
 
-For optional paid live mode, follow the relevant demo’s own README and keep provider settings in its backend `server/.env`. The portfolio disables Vite environment file loading. Never put keys in the registry, recordings or public directory.
+The portfolio disables Vite environment file loading. Keep provider settings on the original demo servers. Never put keys in the registry, recordings or public directory.
 
 ## Publish on GitHub Pages
 
@@ -145,7 +141,7 @@ npm test
 npm run preview
 ```
 
-Open [the production preview](http://127.0.0.1:4180/). The geometry tests verify the ToroFlux curve, deformation and camera framing. The browser tests start and stop a separate Vite preview and use Playwright against the built files. They exercise the profile, email copy and manual selection, responsive album focus, deferred background loading, style changes, saved preferences, scroll effects, all six projects and their backgrounds, scroll alignment, in-page chat screenshot zoom and keyboard dismissal, the crossing walkthrough, all three patrol outcomes, destination controls and stills, local heading and photo edits, itinerary edits and unpublishing, Pivot playback, frame selection, screenshot and links, desktop and touch navigation, camera orbit and reset, refresh, Back and Forward, unknown project URLs, WebGL fallback, reduced motion, opening a card while loading, offscreen pausing and a local-only request check.
+Open [the production preview](http://127.0.0.1:4180/). The geometry tests verify the ToroFlux curve, deformation and camera framing. The browser tests start and stop a separate Vite preview and use Playwright against the built files. They exercise the profile, email copy and manual selection, responsive album focus, deferred background loading, style changes, saved preferences, scroll effects, all six projects and their backgrounds, scroll alignment, all four chat prompts, in-page screenshot zoom and keyboard dismissal, the crossing walkthrough, all three patrol outcomes, the tour website link, destination controls and stills, local heading and photo edits, itinerary edits and unpublishing, Pivot playback, frame selection, screenshot and links, image centering on desktop and mobile, desktop and touch navigation, camera orbit and reset, refresh, Back and Forward, unknown project URLs, WebGL fallback, reduced motion, opening a card while loading, offscreen pausing and a local-only request check.
 
 On Windows the tests use installed Edge. On macOS and Linux they use Chromium. If needed, install the Playwright browser in the project with `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium` and use `PLAYWRIGHT_BROWSERS_PATH=0 npm test`. To use installed Chrome instead, set `BROWSER_CHANNEL=chrome` in your shell. The tests enable Chromium’s software WebGL implementation for headless runs.
 

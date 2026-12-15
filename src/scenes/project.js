@@ -88,7 +88,7 @@ function badge(project) {
     ctx.font = font(15, 650)
     ctx.letterSpacing = '1.8px'
     if (!project.replay) {
-      const text = [project.category, project.status || 'Illustration'].filter(Boolean).join(' · ')
+      const text = [project.category, project.status].filter(Boolean).join(' · ') || 'Illustration'
       ctx.fillText(text.toUpperCase(), 0, 19, 416)
       return
     }
@@ -153,7 +153,7 @@ export async function createScene(project) {
   const expand = arrow()
   const animation = world?.captions ?? motion?.create?.(project.replay)
   labels.add(shade,heading,expand)
-  if (animation || project.status) labels.add(label)
+  if (animation || project.category || project.status) labels.add(label)
   if (animation) labels.add(animation.group)
   labels.traverse(node => {
     if (!node.material) return

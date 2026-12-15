@@ -46,8 +46,8 @@ const steps = [
   <section>
     <h2>What changes if Fare leads?</h2>
     <p>Fare can work out the price on its own. This time it calls Route’s <code>find_train</code>
-      tool over MCP to get the timetable. Try both directions and you’ll see the call switch sides
-      in the dashboard.</p>
+      tool over MCP to get the timetable. The dashboard shows Fare sending the request and
+      Route returning the train details.</p>
     <p>Both agents use the same two functions in <code>server/mcp.mjs</code>.
       <code>planTrip</code> finds the other agent’s tool over Streamable HTTP and <code>serveTool</code>
       answers the call. In live mode, the lead checks the model’s arguments against the original trip.

@@ -214,7 +214,7 @@ onUnmounted(() => {
     <div v-if="fallback" class="wrap alternatives">
       <a v-for="project of projects" :key="project.slug" :href="projectUrl(project)" class="static-card"
         :style="{ backgroundImage: 'url(' + project.art + ')' }" @click.exact.prevent="open($event, project)">
-        <span v-if="project.status" class="eyebrow">{{ projectLabel(project) }}</span>
+        <span v-if="projectLabel(project)" class="eyebrow">{{ projectLabel(project) }}</span>
         <strong>{{ project.title }}</strong><span>{{ project.tags.join(' · ') }}</span><Icon name="open" />
       </a>
     </div>
@@ -223,7 +223,7 @@ onUnmounted(() => {
       <a class="current" :href="projectUrl(projects[index])" @click.exact.prevent="open($event, projects[index])">
         <span v-if="ready" class="sr-only" aria-live="polite">{{ projects[index].title }}. {{ projectLabel(projects[index]) }} Open case study.</span>
         <span v-else class="static-card" :style="{ backgroundImage: 'url(' + projects[index].art + ')' }">
-          <span v-if="projects[index].status" class="eyebrow">{{ projectLabel(projects[index]) }}</span>
+          <span v-if="projectLabel(projects[index])" class="eyebrow">{{ projectLabel(projects[index]) }}</span>
           <strong>{{ projects[index].title }}</strong><span>{{ projects[index].tags.join(' · ') }}</span><Icon name="open" />
         </span>
       </a>

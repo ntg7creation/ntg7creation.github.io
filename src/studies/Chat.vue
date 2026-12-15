@@ -21,21 +21,22 @@ const bot = computed(() => turn.value.botId === 'pirate-general' ? 'Pirate Chat'
       <div>
         <div class="eyebrow"><Icon name="replay" /> Demo replay</div>
         <div class="prompts" role="group" aria-label="Choose a chat example">
-          <button v-for="(example, i) of replay" :key="example.message" :aria-pressed="i === selected" @click="selected = i">
-            {{ example.message }}<Icon name="right" />
+          <button v-for="(example, i) of replay" :key="example.message" type="button"
+            :aria-pressed="i === selected" aria-controls="chat-response" @click="selected = i">
+            {{ example.message }}<Icon :name="i === selected ? 'check' : 'right'" />
           </button>
         </div>
       </div>
-      <Screenshot class="chat-shot" :src="turn.screenshot" :label="bot" :width="768" :height="1122"
-        :alt="bot + ' conversation showing the simulated reply to “' + turn.message + '”'">
-        <span>Enlarge screenshot <Icon name="zoom" /></span>
-      </Screenshot>
-      <div class="outcome" aria-live="polite" aria-atomic="true">
+      <div id="chat-response" class="outcome" aria-live="polite" aria-atomic="true">
         <h3>{{ bot }}</h3>
         <p class="quote">{{ turn.answer }}</p>
         <div class="trace"><code>decision = {{ turn.decision }}</code><code>sources = {{ turn.sources.join(', ') || 'none' }}</code></div>
         <p class="note">{{ turn.note }}</p>
       </div>
+      <Screenshot class="chat-shot" :src="turn.screenshot" :label="bot" :width="768" :height="1122"
+        :alt="bot + ' conversation showing the simulated reply to “' + turn.message + '”'">
+        <span>Enlarge screenshot <Icon name="zoom" /></span>
+      </Screenshot>
     </div>
   </section>
   <section>
@@ -54,7 +55,7 @@ const bot = computed(() => turn.value.botId === 'pirate-general' ? 'Pirate Chat'
 <style scoped>
 .chat-replay { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; align-items: center }
 .prompts { margin: 18px 0 0; gap: 8px }
-.prompts button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border-radius: 12px }
+.prompts button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: left; border-radius: 12px }
 .prompts svg { flex: none; width: 17px }
 .chat-replay :deep(.chat-shot) { grid-area: 1 / 2 / 3; width: min(100%, 384px); justify-self: center }
 .chat-replay :deep(.chat-shot img) { display: block; width: 100%; height: auto; border-radius: 5% / 3.43%; box-shadow: 0 8px 24px #0a23491a }

@@ -71,7 +71,7 @@ async function finish(save) {
 .editor h3 { margin: 12px 0 0 }
 .editor .note { margin: 6px 0 20px }
 .banner { position: relative; isolation: isolate; display: grid; align-items: center; padding: 5%; min-height: clamp(180px, 32vw, 280px); overflow: hidden; border-radius: 14px; background: #132645 }
-.banner img, .banner::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: 68% center }
+.banner img, .banner::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: center }
 .banner::before { content: ''; background: linear-gradient(90deg, #061429ec, transparent 76%); z-index: -1 }
 .banner strong { color: white; font-size: clamp(26px, 4vw, 40px); line-height: 1.1; letter-spacing: -.035em; max-width: 55%; text-wrap: balance; overflow-wrap: anywhere }
 .editor .prompts { margin: 16px 0 0; gap: 8px }
@@ -85,10 +85,12 @@ input { width: 100%; border-radius: 10px; padding: 12px; font: inherit; font-wei
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .choices button { display: grid; gap: 6px; padding: 4px 4px 8px; border: 2px solid var(--line); background: var(--paper); border-radius: 12px; font-weight: 600 }
 .choices button:is(:hover,[aria-pressed=true]) { border-color: var(--blue); color: var(--blue) }
-.choices img { width: 100%; height: clamp(50px, 12vw, 92px); object-fit: cover; object-position: 70% center; border-radius: 7px }
+.choices img { width: 100%; height: clamp(50px, 12vw, 92px); object-fit: cover; object-position: center; border-radius: 7px }
 [role=status]:not(:empty) { display: block; margin-top: 12px; color: var(--muted); font-size: 14px }
 @media (max-width: 500px) {
   .banner { align-items: end; min-height: 224px }
+  /* The landmark is on the right of each wide illustration, beside the desktop headline. */
+  .banner img { object-position: 95% center }
   .banner::before { background: linear-gradient(transparent 20%, #061429f5) }
   .banner strong { max-width: 100% }
   .editor .prompts button { padding: 10px; gap: 4px }
